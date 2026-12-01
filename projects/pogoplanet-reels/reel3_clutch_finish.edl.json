@@ -1,0 +1,17 @@
+{
+  "source": "raw/gameplay.mp4",
+  "format": "1080x1920@30",
+  "layout": "center-crop 1088x1088 -> 1080x1080 @y420 over blurred fill",
+  "segments": [
+    {
+      "start": 152.0,
+      "end": 176.5
+    }
+  ],
+  "_padding_params": {
+    "type": "gameplay_no_audio",
+    "pre_pad": 0.0,
+    "post_pad": 0.0,
+    "note": "kein Ton -> keine Wort-Paddings/Re-Scribe noetig"
+  }
+}

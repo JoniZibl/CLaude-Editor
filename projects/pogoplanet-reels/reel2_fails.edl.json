@@ -1,0 +1,45 @@
+{
+  "source": "raw/gameplay.mp4",
+  "format": "1080x1920@30",
+  "layout": "center-crop 1088x1088 -> 1080x1080 @y420 over blurred fill",
+  "segments": [
+    {
+      "start": 487.5,
+      "end": 491.0
+    },
+    {
+      "start": 493.0,
+      "end": 496.5
+    },
+    {
+      "start": 503.0,
+      "end": 506.5
+    },
+    {
+      "start": 510.5,
+      "end": 514.5
+    },
+    {
+      "start": 520.5,
+      "end": 523.5
+    },
+    {
+      "start": 523.5,
+      "end": 526.5
+    },
+    {
+      "start": 540.0,
+      "end": 544.0
+    },
+    {
+      "start": 547.0,
+      "end": 553.5
+    }
+  ],
+  "_padding_params": {
+    "type": "gameplay_no_audio",
+    "pre_pad": 0.0,
+    "post_pad": 0.0,
+    "note": "kein Ton -> keine Wort-Paddings/Re-Scribe noetig"
+  }
+}
