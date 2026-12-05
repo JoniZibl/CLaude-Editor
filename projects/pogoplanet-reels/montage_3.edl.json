@@ -1,0 +1,48 @@
+{
+  "source": "raw/gameplay.mp4",
+  "format": "1080x1920@30",
+  "segments": [
+    {
+      "start": 150.18,
+      "end": 152.58
+    },
+    {
+      "start": 401.46,
+      "end": 403.86
+    },
+    {
+      "start": 529.09,
+      "end": 531.49
+    },
+    {
+      "start": 508.89,
+      "end": 511.29
+    },
+    {
+      "start": 203.65,
+      "end": 206.05
+    },
+    {
+      "start": 157.1,
+      "end": 159.5
+    },
+    {
+      "start": 616.7,
+      "end": 619.1
+    },
+    {
+      "start": 597.12,
+      "end": 599.52
+    },
+    {
+      "start": 171.6,
+      "end": 175.2
+    }
+  ],
+  "_padding_params": {
+    "type": "gameplay_no_audio",
+    "pre_pad": 0.0,
+    "post_pad": 0.0,
+    "note": "kein Ton"
+  }
+}
