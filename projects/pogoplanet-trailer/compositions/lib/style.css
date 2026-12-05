@@ -1,0 +1,57 @@
+/* POGO PLANET trailer – shared tokens (from the website's design system, src/styles/site.css) */
+@font-face {
+  font-family: "Bungee";
+  src: url("../assets/font/Bungee-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --ink: #102131; --ink-2: #1c2a33; --ink-3: #26384a; --edge: #0b151d;
+  --cream: #f3ead6; --cream-2: #e6dac0; --paper: #fbf6ea;
+  --sun: #f7c548; --gold: #f2b631;
+  --red: #b8323a; --red-light: #d24a4f; --red-dark: #7f1f26;
+  --green: #2e8059; --green-light: #3fa06f; --green-dark: #1d5a3d;
+  --w1: #5f8f62; --w2: #2f7d86; --w3: #8f4b8f; --w4: #c4472d;
+  --r-common: #a9b4ba; --r-rare: #4aa3df; --r-epic: #b05ce0; --r-legendary: #f5a524;
+  --font: "Bungee", "Arial Black", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow: hidden; background: var(--edge); }
+#root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: var(--font); color: var(--cream); }
+.clip { position: absolute; inset: 0; overflow: hidden; }
+.layer { position: absolute; inset: 0; }
+.abs { position: absolute; left: 0; top: 0; }
+img { display: block; user-select: none; }
+
+/* headline: cream Bungee with the website's chunky ink drop */
+.hl {
+  position: absolute; left: 0; top: 0;
+  font-family: var(--font); font-weight: 400; color: var(--cream);
+  line-height: 0.92; letter-spacing: 0.01em; white-space: nowrap; text-align: center;
+  text-shadow: 0 0.075em 0 var(--edge), 0 0.11em 0.18em rgba(11, 21, 29, 0.45);
+}
+.hl .w, .hl .c { display: inline-block; }
+.hl .sun { color: var(--sun); }
+.hl .line { display: block; }
+
+/* small label chip, like the website's .chip */
+.chip {
+  position: absolute; left: 0; top: 0;
+  font-family: var(--font); color: var(--cream); background: var(--ink);
+  border: 4px solid var(--edge); border-radius: 999px; padding: 0.35em 0.9em 0.45em;
+  letter-spacing: 0.08em; white-space: nowrap; box-shadow: 0 6px 0 var(--edge);
+}
+
+/* menu-style board */
+.board { background: var(--ink-2); border: 5px solid var(--edge); border-radius: 28px; box-shadow: 0 8px 0 var(--edge); }
+
+canvas.stage { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(11, 21, 29, 0.55) 100%); }
+
+#fx { position: absolute; inset: 0; pointer-events: none; z-index: 100; opacity: 0; background: #fff8e8; }
+#preload { position: absolute; left: -20px; top: 0; width: 8px; height: 8px; overflow: hidden; opacity: 0; }
+#preload img { width: 4px; height: 4px; }
+#fontwarm { position: absolute; left: -2000px; top: 0; font-family: var(--font); font-size: 20px; opacity: 0; }
