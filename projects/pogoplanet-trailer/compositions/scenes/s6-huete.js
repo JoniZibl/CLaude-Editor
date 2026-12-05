@@ -33,7 +33,7 @@ PPT.scene("s6", function (ctx) {
   const colAt = (i) => (i === LAST ? SUN : RC[rar[SEQ[i]] || 0]);
 
   // ---- layout (both formats)
-  const S = ctx.pick(1.5, 1.55);                          // px per rig unit (~630–650 px tall pogo)
+  const S = 1.5;                          // px per rig unit (~630–650 px tall pogo)
   const CX = W / 2;
   const pedW = ctx.pick(780, 840), pedH = pedW * 266 / 1090;
   const pedTop = ctx.pick(H * 0.84, H * 0.778);
@@ -45,6 +45,7 @@ PPT.scene("s6", function (ctx) {
 
   // ---- camera wrapper (push-in at the end, small shake on the downbeat)
   const cam = ctx.layer(0);
+  cam.setAttribute("data-layout-allow-overflow", "");    // full-bleed art, pushed in at the end
   gsap.set(cam, { transformOrigin: CX + "px " + headY + "px" });
   const sky = ctx.layer(0, cam);
   sky.style.background = "radial-gradient(90% 75% at 50% " + (headY / H * 100).toFixed(1) + "%, #26384a 0%, #102131 55%, #0b151d 100%)";
@@ -59,24 +60,31 @@ PPT.scene("s6", function (ctx) {
     for (let i = 0; i < n; i++) {
       const dur = lerp(o.dur[0], o.dur[1], r());
       const t0 = -o.dur[1] + (i + r() * 0.85) * span / n;          // stratified -> even density all bar long
-      let fx = (i * 0.6180339 + o.seed * 0.137 + r() * 0.08) % 1;   // golden-ratio spread across the width
-      if (o.sides) fx = fx < 0.5 ? fx * 2 * o.sides : 1 - (fx - 0.5) * 2 * o.sides;   // keep the centre free
+      const fx = (i * 0.6180339 + o.seed * 0.137 + r() * 0.08) % 1;   // golden-ratio spread across the width
       const size = lerp(o.size[0], o.size[1], r());
+      const sway = (12 + r() * 26) * (r() < 0.5 ? -1 : 1);
+      // keep a column around the hero free (o.gap px from the centre + half the hat + sway)
+      const L = -0.04 * W, Rr = 1.04 * W, gap = o.gap == null ? -1 : o.gap + size / 2 + Math.abs(sway);
+      let x;
+      if (gap < 0) x = lerp(L, Rr, fx);
+      else {
+        const left = (CX - gap) - L, span2 = left + (Rr - (CX + gap)), q = fx * span2;
+        x = q < left ? L + q : CX + gap + (q - left);
+      }
       out.push({
         img: PPT.image("hats/" + String(order[nextHat++ % 190]).padStart(3, "0") + ".png"),
-        t0, dur, size,
-        x: lerp(-0.04 * W, 1.04 * W, fx),
-        y0: -size * 0.7 - H * 0.12 - r() * H * 0.1, y1: H + size * 0.8,
-        sway: (12 + r() * 26) * (r() < 0.5 ? -1 : 1), ph: r() * 6.28,
+        t0, dur, size, x,
+        y0: -size * 0.6 - H * 0.04 - r() * H * 0.08, y1: H + size * 0.8,
+        sway, ph: r() * 6.28,
         rot0: (r() * 2 - 1) * 0.6, spin: (1.2 + r() * 2.2) * (r() < 0.5 ? -1 : 1),
       });
     }
     return out;
   }
   const P = ctx.pick(1, 0.92);
-  const rainFar = makeRain(portrait ? 50 : 54, { seed: 61, size: [72 * P, 118 * P], dur: [1.35, 1.8] });
-  const rainMid = makeRain(portrait ? 28 : 30, { seed: 62, size: [135 * P, 195 * P], dur: [0.95, 1.25] });
-  const rainNear = makeRain(7, { seed: 63, size: [230 * P, 300 * P], dur: [0.62, 0.8], sides: 0.3 });
+  const rainFar = makeRain(portrait ? 58 : 66, { seed: 61, size: [68 * P, 112 * P], dur: [1.35, 1.8] });
+  const rainMid = makeRain(portrait ? 30 : 34, { seed: 62, size: [135 * P, 195 * P], dur: [0.95, 1.25], gap: ctx.pick(140, 120) });
+  const rainNear = makeRain(7, { seed: 63, size: [230 * P, 300 * P], dur: [0.62, 0.8], gap: ctx.pick(330, 170) });
 
   function drawHat(g, h, t, alpha, trail) {
     const u = (t - h.t0) / h.dur;
@@ -91,7 +99,7 @@ PPT.scene("s6", function (ctx) {
       g.drawImage(h.img, -h.size / 2, -h.size / 2, h.size, h.size);
       g.restore();
     };
-    if (trail && u > 0.3) { one(u - 0.05, alpha * 0.16); one(u - 0.025, alpha * 0.32); }   // speed ghosting
+    if (trail && u > 0.3) one(u - 0.022, alpha * 0.22);   // one faint speed ghost
     one(u, alpha);
   }
 
@@ -149,6 +157,7 @@ PPT.scene("s6", function (ctx) {
   const ped = ctx.img("ui/menu_ground.png", { parent: cam, w: pedW, h: pedH, z: 3 });
   gsap.set(ped, { x: CX - pedW / 2, y: pedTop });
   const pillar = ctx.el("div", "abs", cam, { zIndex: 3, background: "#122433", width: pedW * 0.556 + "px", height: H + "px" });
+  pillar.setAttribute("data-layout-allow-overflow", "");
   gsap.set(pillar, { x: CX - pedW * 0.278, y: pedTop + pedH - 2 });   // pillar continues to the bottom edge
 
   // ================= canvas B: hero pogo + swap sparkles
@@ -162,7 +171,7 @@ PPT.scene("s6", function (ctx) {
     baseDrawHat.call(this, g);
     g.restore();
   };
-  const hopH = ctx.pick(95, 110), bigH = ctx.pick(175, 200);
+  const hopH = 95, bigH = ctx.pick(175, 130);          // Reel: crown must stay under the pills
 
   function star(g, x, y, r, a) {
     g.beginPath();
@@ -178,7 +187,7 @@ PPT.scene("s6", function (ctx) {
     pogo.simTo(t);
     const i = idxAt(t), tc = i * STEP, fin = i === LAST;
     if (pogo.hat !== SEQ[i]) pogo.setHat(SEQ[i]);
-    hatScale = lerp(0.45, 1, pop(clamp((t - tc) / 0.17, 0, 1)));
+    hatScale = lerp(0.6, 1, pop(clamp((t - tc) / 0.15, 0, 1)));
 
     // one hop per beat, then a big final hop (crown at its apex)
     let lift, ang;
@@ -241,35 +250,36 @@ PPT.scene("s6", function (ctx) {
     ? "linear-gradient(to bottom, rgba(11,21,29,.62) 0%, rgba(11,21,29,.45) 30%, rgba(11,21,29,0) 46%)"
     : "radial-gradient(34% 52% at 21.5% 47%, rgba(11,21,29,.6) 0%, rgba(11,21,29,.35) 60%, rgba(11,21,29,0) 100%), radial-gradient(22% 46% at 79% 47%, rgba(11,21,29,.5) 0%, rgba(11,21,29,0) 100%)";
 
-  const hlX = ctx.pick(W * 0.215, W / 2), hlY = ctx.pick(H * 0.465, 438);
-  const hl = ctx.headline("*190*|HÜTE.", { size: ctx.pick(280, 250), chars: true, x: hlX, y: hlY, z: 20 });
+  const hlX = ctx.pick(W * 0.215, W / 2), hlY = ctx.pick(H * 0.465, 462);
+  const hl = ctx.headline("*190*|HÜTE.", { size: ctx.pick(280, 230), chars: true, x: hlX, y: hlY, z: 20 });
   hl.el.querySelectorAll(".line")[1].style.fontSize = "0.6em";
   tl.from(hl.chars, { y: 70, scale: 0.3, opacity: 0, duration: 0.42, ease: "back.out(2)", stagger: 0.035 }, 0.5);
   tl.fromTo(hl.el, { scale: 1.07 }, { scale: 1, duration: 0.3, ease: "expo.out", immediateRender: false }, 1.0);    // beat punch
-  tl.to(hl.el, { scale: 1.3, opacity: 0, duration: 0.22, ease: "power2.in" }, 1.78);
+  tl.to(hl.el, { scale: ctx.pick(1.3, 1.03), opacity: 0, duration: 0.22, ease: "power2.in" }, 1.78);   // Reel: stay inside the safe area
 
   const NAMES = ["GEWÖHNLICH", "SELTEN", "EPISCH", "LEGENDÄR"];
   const pills = ctx.el("div", "abs", ctx.sec, {
     zIndex: 21, display: "flex", alignItems: "center",
     flexDirection: portrait ? "row" : "column-reverse", gap: ctx.pick(18, 12) + "px",
   });
-  gsap.set(pills, { x: ctx.pick(W * 0.79, W / 2), y: ctx.pick(H * 0.465, 700), xPercent: -50, yPercent: -50 });
+  gsap.set(pills, { x: ctx.pick(W * 0.79, W / 2), y: ctx.pick(H * 0.465, 718), xPercent: -50, yPercent: -50 });
   const OFF = { backgroundColor: "#102131", boxShadow: "0 6px 0 #0b151d" };
   const ON = (k) => ({ backgroundColor: RC[k], color: "#0b151d", boxShadow: "inset 0 -6px 0 rgba(11,21,29,.25), 0 6px 0 #0b151d" });
   const chips = NAMES.map((name, k) => {
     const item = ctx.el("div", "", pills, { position: "relative" });
-    const c = ctx.el("div", "chip", item, { position: "relative", fontSize: ctx.pick(34, 25) + "px", color: RC[k] });
+    const c = ctx.el("div", "chip", item, { position: "relative", fontSize: ctx.pick(34, 28) + "px", color: RC[k] });
+    if (portrait) { c.style.letterSpacing = "0.03em"; c.style.padding = "0.32em 0.62em 0.42em"; }   // 4 pills in one 920 px row
     c.textContent = name;
     gsap.set(c, OFF);
     tl.from(item, { y: ctx.pick(0, 26), x: ctx.pick(60, 0), scale: 0.4, opacity: 0, duration: 0.34, ease: "back.out(1.8)" }, 0.04 + k * 0.07);
     return c;
   });
-  const flare = (c, t) => tl.fromTo(c, { scale: 1.22 }, { scale: 1, duration: 0.2, ease: "expo.out", immediateRender: false }, t);
+  const flare = (c, t, s) => tl.fromTo(c, { scale: s || 1.22 }, { scale: 1, duration: 0.2, ease: "expo.out", immediateRender: false }, t);
   let prev = -1;
   SEQ.forEach((hat, i) => {
     const t = i * STEP;
     if (i === LAST) {                                    // crown: every rarity at once
-      chips.forEach((c, k) => { if (k !== prev) tl.set(c, ON(k), t); flare(c, t + k * 0.03); });
+      chips.forEach((c, k) => { if (k !== prev) tl.set(c, ON(k), t); flare(c, t + k * 0.03, 1.12); });
       return;
     }
     const k = rar[hat] || 0;
@@ -279,7 +289,7 @@ PPT.scene("s6", function (ctx) {
     flare(chips[k], t);
     prev = k;
   });
-  tl.to(pills, { scale: 1.2, opacity: 0, duration: 0.2, ease: "power2.in" }, 1.8);
+  tl.to(pills, { scale: ctx.pick(1.2, 1.03), opacity: 0, duration: 0.2, ease: "power2.in" }, 1.8);
   tl.to(scrim, { opacity: 0, duration: 0.22, ease: "power2.in" }, 1.78);
 
   // ================= brighten into the end-card slam
