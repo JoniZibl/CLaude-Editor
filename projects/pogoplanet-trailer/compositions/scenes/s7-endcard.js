@@ -82,7 +82,7 @@ PPT.scene("s7", function (ctx) {
   });
   tag.el.style.color = "#102131";
   tag.el.style.textShadow = "0 0.07em 0 rgba(243,234,214,.55)";
-  for (const w of tag.words) if (w.classList.contains("sun")) { w.style.color = "#9c2430"; }   // darker website red: >= 3:1 on the light menu sky
+  for (const w of tag.words) if (w.classList.contains("sun")) { w.style.color = "#8a1f29"; }   // darker website red: >= 3:1 on the light menu sky
   tl.from(tag.words, { y: 40, opacity: 0, duration: 0.5, ease: "power3.out", stagger: 0.08 }, 1.0);
 
   // ---- store badges (website .btn store-badge look)
