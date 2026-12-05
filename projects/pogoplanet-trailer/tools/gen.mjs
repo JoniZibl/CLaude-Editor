@@ -1,6 +1,6 @@
 // Generates the two entry compositions from one source of truth:
 //   compositions/index.html       1920x1080 (16:9)
-//   compositions-reel/index.html  1080x1920 (9:16, Reel) – lib/ + scenes/ copied, assets symlinked
+//   compositions-reel/index.html  1080x1920 (9:16, Reel) – lib/ + scenes/ copied, assets hard-linked
 // Sound cues live in the scene files as comment lines:  // @sfx <name> <localSeconds> <volume>
 // Run: node tools/gen.mjs
 import fs from "node:fs";
@@ -85,6 +85,7 @@ const sbIdx = argv.indexOf("--sandbox");
 if (sbIdx >= 0) {
   // isolated test projects for one scene (used by scene builders running in parallel):
   //   <dir>/land (1920x1080) and <dir>/reel (1080x1920); lib/, scenes/, assets/ are symlinks to the real ones
+  //   (good for `hyperframes snapshot`/`check`; `render` does not follow symlinks – render the real projects)
   const dir = path.resolve(argv[sbIdx + 1]);
   const oi = argv.indexOf("--only");
   const only = oi >= 0 ? argv[oi + 1].split(",") : null;
@@ -112,8 +113,18 @@ for (const d of ["lib", "scenes"]) {
   fs.rmSync(path.join(R, d), { recursive: true, force: true });
   fs.cpSync(path.join(C, d), path.join(R, d), { recursive: true });
 }
-const link = path.join(R, "assets");
-if (!fs.existsSync(link)) fs.symlinkSync("../compositions/assets", link, "dir");
+// assets: hard-linked tree (the render server does not follow symlinks; hard links cost no disk space)
+function linkTree(src, dst) {
+  fs.mkdirSync(dst, { recursive: true });
+  for (const e of fs.readdirSync(src, { withFileTypes: true })) {
+    const a = path.join(src, e.name), b = path.join(dst, e.name);
+    if (e.isDirectory()) linkTree(a, b);
+    else { try { fs.linkSync(a, b); } catch { fs.copyFileSync(a, b); } }
+  }
+}
+const assetsR = path.join(R, "assets");
+fs.rmSync(assetsR, { recursive: true, force: true });
+linkTree(path.join(C, "assets"), assetsR);
 for (const f of ["hyperframes.json", "package.json"]) fs.copyFileSync(path.join(C, f), path.join(R, f));
 fs.writeFileSync(path.join(R, "meta.json"), JSON.stringify({ id: "compositions-reel", name: "compositions-reel", createdAt: "2026-12-05T15:32:14.923Z" }, null, 2));
 fs.writeFileSync(path.join(R, "index.html"), html(1080, 1920, "Reel 9:16"));

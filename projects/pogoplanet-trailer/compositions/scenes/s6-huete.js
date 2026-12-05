@@ -20,7 +20,9 @@ PPT.scene("s6", function (ctx) {
   const rar = (ctx.meta && ctx.meta.hatRarity) || [];
   const RC = ["#a9b4ba", "#4aa3df", "#b05ce0", "#f5a524"];   // --r-common / rare / epic / legendary
   const SUN = "#f7c548";
-  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"; };
+  const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const rgba = (hex, a) => { const c = rgb(hex); return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; };
+  const mix = (h1, h2, f) => { const a = rgb(h1), b = rgb(h2); return "#" + a.map((v, i) => Math.round(lerp(v, b[i], f)).toString(16).padStart(2, "0")).join(""); };
 
   // ---- the hat sequence: one hard swap per half beat, rarity climbs, ends on the crown
   //      propeller cap (C), crab (R), unicorn (E), phoenix (L), dragon (E), crystal (L), butterfly (L), crown
@@ -38,6 +40,7 @@ PPT.scene("s6", function (ctx) {
   const groundY = pedTop + pedH * 0.055;                  // on the green top of the menu ground
   const CEN = 210;                                        // stick tip -> body centre (rig units)
   const headY = groundY - 330 * S - ctx.pick(40, 50);     // burst centre ~ where the hats are
+  const bodyY = groundY - 250 * S;                        // core light behind the whole body (silhouette contrast)
   const tipFor = (cx, cy, ang, sc) => [cx - Math.sin(ang) * CEN * sc, cy + Math.cos(ang) * CEN * sc];
 
   // ---- camera wrapper (push-in at the end, small shake on the downbeat)
@@ -71,8 +74,8 @@ PPT.scene("s6", function (ctx) {
     return out;
   }
   const P = ctx.pick(1, 0.92);
-  const rainFar = makeRain(portrait ? 44 : 48, { seed: 61, size: [70 * P, 120 * P], dur: [1.35, 1.8] });
-  const rainMid = makeRain(portrait ? 22 : 24, { seed: 62, size: [130 * P, 190 * P], dur: [0.95, 1.25] });
+  const rainFar = makeRain(portrait ? 50 : 54, { seed: 61, size: [72 * P, 118 * P], dur: [1.35, 1.8] });
+  const rainMid = makeRain(portrait ? 28 : 30, { seed: 62, size: [135 * P, 195 * P], dur: [0.95, 1.25] });
   const rainNear = makeRain(7, { seed: 63, size: [230 * P, 300 * P], dur: [0.62, 0.8], sides: 0.3 });
 
   function drawHat(g, h, t, alpha, trail) {
@@ -88,7 +91,7 @@ PPT.scene("s6", function (ctx) {
       g.drawImage(h.img, -h.size / 2, -h.size / 2, h.size, h.size);
       g.restore();
     };
-    if (trail && u > 0.25) { one(u - 0.07, alpha * 0.14); one(u - 0.035, alpha * 0.28); }   // speed ghosting
+    if (trail && u > 0.3) { one(u - 0.05, alpha * 0.16); one(u - 0.025, alpha * 0.32); }   // speed ghosting
     one(u, alpha);
   }
 
@@ -117,14 +120,17 @@ PPT.scene("s6", function (ctx) {
     }
     g.restore();
 
-    // core glow (pops on each swap)
-    const cr = ctx.pick(470, 500) * (1 + 0.22 * (1 - e)) * (fin ? 1.15 : 1);
-    const gg = g.createRadialGradient(CX, headY, 0, CX, headY, cr);
-    gg.addColorStop(0, rgba(col, Math.min(1, 0.85 * boost)));
-    gg.addColorStop(0.45, rgba(col, 0.38));
+    // core light behind the hero (tall ellipse, pops on each swap) so the ink silhouette reads
+    const cr = ctx.pick(430, 470) * (1 + 0.2 * (1 - e)) * (fin ? 1.12 : 1);
+    g.save();
+    g.translate(CX, bodyY); g.scale(1, 1.3);
+    const gg = g.createRadialGradient(0, 0, 0, 0, 0, cr);
+    gg.addColorStop(0, rgba(mix(col, "#fff8e8", 0.45), Math.min(1, 0.9 * boost)));
+    gg.addColorStop(0.5, rgba(col, 0.5));
     gg.addColorStop(1, rgba(col, 0));
     g.fillStyle = gg;
-    g.fillRect(CX - cr, headY - cr, cr * 2, cr * 2);
+    g.fillRect(-cr, -cr, cr * 2, cr * 2);
+    g.restore();
 
     // shock ring per swap
     if (k < 1) {
@@ -135,13 +141,15 @@ PPT.scene("s6", function (ctx) {
       g.restore();
     }
 
-    for (const h of rainFar) drawHat(g, h, t, 0.5, false);
-    for (const h of rainMid) drawHat(g, h, t, 0.92, true);
+    for (const h of rainFar) drawHat(g, h, t, 0.72, false);
+    for (const h of rainMid) drawHat(g, h, t, 1, false);
   });
 
   // ================= the menu pedestal (real game ground from the main menu)
   const ped = ctx.img("ui/menu_ground.png", { parent: cam, w: pedW, h: pedH, z: 3 });
   gsap.set(ped, { x: CX - pedW / 2, y: pedTop });
+  const pillar = ctx.el("div", "abs", cam, { zIndex: 3, background: "#122433", width: pedW * 0.556 + "px", height: H + "px" });
+  gsap.set(pillar, { x: CX - pedW * 0.278, y: pedTop + pedH - 2 });   // pillar continues to the bottom edge
 
   // ================= canvas B: hero pogo + swap sparkles
   const events = [{ t: 0, dv: 7 }, { t: 0.5, dv: 7 }, { t: 1.0, dv: 9 }, { t: 1.5, dv: 12 }];
@@ -276,7 +284,8 @@ PPT.scene("s6", function (ctx) {
 
   // ================= brighten into the end-card slam
   const glow = ctx.layer(25);
-  glow.style.background = "radial-gradient(65% 55% at 50% " + (headY / H * 100).toFixed(1) + "%, rgba(255,248,232,.95), rgba(255,248,232,.35) 60%, rgba(255,248,232,0) 100%)";
+  glow.style.background = "radial-gradient(70% 60% at 50% " + (headY / H * 100).toFixed(1) + "%, rgba(255,248,232,1), rgba(255,248,232,.55) 60%, rgba(255,248,232,.25) 100%)";
+  glow.style.mixBlendMode = "screen";
   tl.fromTo(glow, { opacity: 0 }, { opacity: 0.9, duration: 0.22, ease: "power2.in", immediateRender: true }, 1.78);
 
   ctx.layer(30).className = "layer vignette";
