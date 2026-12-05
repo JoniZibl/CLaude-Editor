@@ -169,9 +169,12 @@ PPT.scene("s2", function (ctx) {
   tl.to(b.el, { scale: 1.6, opacity: 0, duration: 0.35, ease: "power2.in" }, 5.4);
 
   // build-up glow toward the drop
-  const glow = ctx.layer(25);
-  glow.style.background = "radial-gradient(60% 50% at 50% 40%, rgba(255,248,232,.85), rgba(255,248,232,0) 70%)";
-  tl.fromTo(glow, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.in", immediateRender: true }, 5.4);
+  const glow = ctx.layer(35);                        // above the vignette so the bloom reaches the corners
+  // a golden sun bloom that swells until it fills the frame, so the drop's white flash continues it
+  glow.style.background = "radial-gradient(closest-side, rgba(255,246,220,1) 0%, rgba(255,214,110,.95) 38%, rgba(247,197,72,0) 100%)";
+  glow.style.mixBlendMode = "screen";                 // luminous instead of a grey veil over the night sky
+  gsap.set(glow, { transformOrigin: "50% 45%" });
+  tl.fromTo(glow, { opacity: 0, scale: 0.45 }, { opacity: 1, scale: 3.4, duration: 0.6, ease: "power2.in", immediateRender: true }, 5.4);
 
   ctx.layer(30).className = "layer vignette";
 });

@@ -38,6 +38,20 @@
     const tl = gsap.timeline({ paused: true });
     const fx = document.getElementById("fx");
     const drawers = [];
+    // flashes on the global #fx layer are drawn from the clock (pure function of time), so a flash
+    // on a scene's very first frame shows, and seeking backwards never leaves the layer lit
+    const flashes = [];
+    drawers.push(function (t) {
+      let op = 0, col = "#fff";
+      for (const f of flashes) {
+        const u = (t - f.t0) / f.dur;
+        if (u < 0 || u >= 1) continue;
+        const v = f.peak * (1 - f.ease(u));
+        if (v > op) { op = v; col = f.color; }
+      }
+      fx.style.opacity = op;
+      fx.style.backgroundColor = col;
+    });
 
     // safe areas: 1080p 96 px; Reel: top 220, bottom 380 for platform UI
     const safe = portrait ? { top: 220, bottom: 380, left: 80, right: 80 } : { top: 96, bottom: 96, left: 96, right: 96 };
@@ -46,7 +60,7 @@
       const sec = document.getElementById(s.id);
       if (!sec) continue;
       const stl = gsap.timeline();
-      const ctx = makeCtx({ s, sec, stl, W, H, portrait, DPR, safe, fx, drawers });
+      const ctx = makeCtx({ s, sec, stl, W, H, portrait, DPR, safe, fx, drawers, flashes });
       if (reg[s.id]) {
         try { reg[s.id](ctx); }
         catch (e) { console.error("[PPT] scene " + s.id + " failed:", e); sec.innerHTML = ""; placeholder(ctx, String(e && e.message || e)); }
@@ -84,7 +98,7 @@
   }
 
   function makeCtx(o) {
-    const { s, sec, stl, W, H, portrait, DPR, safe, fx, drawers } = o;
+    const { s, sec, stl, W, H, portrait, DPR, safe, fx, drawers, flashes } = o;
     const ctx = {
       id: s.id, name: s.name, start: s.start, dur: s.dur,
       W, H, portrait, DPR, safe, sec, tl: stl,
@@ -202,8 +216,7 @@
     /** white flash on the global fx layer at local time t */
     ctx.flash = function (t, o) {
       o = o || {};
-      if (o.color) stl.set(fx, { backgroundColor: o.color }, t - 0.001);
-      stl.fromTo(fx, { opacity: o.peak == null ? 0.9 : o.peak }, { opacity: 0, duration: o.dur || 0.45, ease: "power2.out", immediateRender: false }, t);
+      flashes.push({ t0: s.start + t, dur: o.dur || 0.45, peak: o.peak == null ? 0.9 : o.peak, color: o.color || "#fff", ease: gsap.parseEase("power2.out") });
     };
 
     /** camera shake (decaying, deterministic). target = a wrapper layer whose x/y is otherwise unused. */
