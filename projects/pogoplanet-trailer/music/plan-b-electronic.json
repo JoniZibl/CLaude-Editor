@@ -1,0 +1,138 @@
+{
+ "model_id": "music_v2_5",
+ "composition_plan": {
+  "chunks": [
+   {
+    "text": "[Intro]\n{instrumental}\n{soft shimmering pads and celesta twinkles}",
+    "duration_ms": 4000,
+    "positive_styles": [
+     "energetic electronic game trailer music",
+     "120 BPM",
+     "4/4",
+     "instrumental",
+     "punchy electro drums",
+     "big synth bass",
+     "bright arcade synth leads",
+     "playful and bouncy indie game energy",
+     "hybrid with orchestral hits",
+     "punchy modern mix",
+     "mysterious intro",
+     "sparse",
+     "quiet start",
+     "great production quality"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir lyrics",
+     "spoken words",
+     "lo-fi",
+     "muddy mix",
+     "slow tempo"
+    ]
+   },
+   {
+    "text": "[Build]\n{instrumental}\n{ticking pulse on every beat, drums growing}\n{snare roll and riser, short silence before the drop}",
+    "duration_ms": 6000,
+    "positive_styles": [
+     "rising tension",
+     "build-up",
+     "ticking pulse",
+     "snare roll",
+     "riser",
+     "anticipation"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir lyrics",
+     "spoken words",
+     "lo-fi",
+     "muddy mix",
+     "slow tempo"
+    ]
+   },
+   {
+    "text": "[Drop]\n{instrumental}\n{massive drop on the first beat, heroic main theme, big hit on every bar}",
+    "duration_ms": 8000,
+    "positive_styles": [
+     "massive drop",
+     "full energy",
+     "heroic main theme",
+     "huge drums",
+     "driving groove",
+     "big impacts on the downbeats"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir lyrics",
+     "spoken words",
+     "lo-fi",
+     "muddy mix",
+     "slow tempo"
+    ]
+   },
+   {
+    "text": "[Bounce]\n{instrumental}\n{playful bouncy variation, staccato hits on the beat}",
+    "duration_ms": 4000,
+    "positive_styles": [
+     "playful",
+     "bouncy",
+     "staccato",
+     "punchy hits on the beat",
+     "fun"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir lyrics",
+     "spoken words",
+     "lo-fi",
+     "muddy mix",
+     "slow tempo"
+    ]
+   },
+   {
+    "text": "[Climax]\n{instrumental}\n{four strong hits on the beats}\n{accelerating drum fill and riser into a huge final hit}",
+    "duration_ms": 6000,
+    "positive_styles": [
+     "driving climax",
+     "strong accents on each beat",
+     "accelerating drum fill",
+     "riser",
+     "maximum intensity"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir lyrics",
+     "spoken words",
+     "lo-fi",
+     "muddy mix",
+     "slow tempo"
+    ]
+   },
+   {
+    "text": "[Outro]\n{instrumental}\n{huge final impact on the first beat, then a ringing triumphant chord fading out}",
+    "duration_ms": 6000,
+    "positive_styles": [
+     "huge final impact",
+     "triumphant ending",
+     "sustained chord",
+     "ringing tail",
+     "fade out"
+    ],
+    "negative_styles": [
+     "vocals",
+     "singing",
+     "choir lyrics",
+     "spoken words",
+     "lo-fi",
+     "muddy mix",
+     "slow tempo"
+    ]
+   }
+  ]
+ }
+}
