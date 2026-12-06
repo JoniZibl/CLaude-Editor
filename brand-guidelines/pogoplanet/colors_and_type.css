@@ -1,0 +1,71 @@
+/* POGO PLANET – drop-in brand tokens for compositions (values from the official website).
+   Copy this file and fonts/Bungee-Regular.ttf next to your composition, or adjust the font URL. */
+
+@font-face {
+  font-family: "Bungee";
+  src: url("fonts/Bungee-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  /* ink – the colour of the pogo player himself */
+  --ink: #102131;
+  --ink-2: #1c2a33;
+  --ink-3: #26384a;
+  --edge: #0b151d;
+
+  /* nature */
+  --sage-1: #a3b08f;
+  --sage-2: #7f9579;
+  --sage-3: #5f7a6b;
+  --leaf: #3e6b52;
+  --leaf-dark: #2b4c3c;
+
+  /* light */
+  --sun: #f7c548;
+  --gold: #f2b631;
+  --cream: #f3ead6;
+  --cream-2: #e6dac0;
+  --paper: #fbf6ea;
+
+  /* action */
+  --red: #b8323a;
+  --red-light: #d24a4f;
+  --red-dark: #7f1f26;
+  --green: #2e8059;
+  --green-light: #3fa06f;
+  --green-dark: #1d5a3d;
+
+  /* worlds */
+  --w1: #5f8f62; /* Sonniger Wald */
+  --w2: #2f7d86; /* Mondwald */
+  --w3: #8f4b8f; /* Zwielicht-Ruinen */
+  --w4: #c4472d; /* Inferno */
+
+  /* rarities */
+  --r-common: #a9b4ba;
+  --r-rare: #4aa3df;
+  --r-epic: #b05ce0;
+  --r-legendary: #f5a524;
+
+  --font-display: "Bungee", "Arial Black", system-ui, sans-serif;
+  --font-body: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  --radius: 18px;
+  --radius-lg: 28px;
+  --shadow-chunk: 0 6px 0 var(--edge);
+}
+
+/* chunky headline: Bungee caps with the hard edge shadow; wrap the accent word in <span class="sun"> */
+.hl {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  color: var(--cream);
+  text-shadow: 0 0.075em 0 var(--edge);
+  white-space: nowrap;
+}
+.hl .sun { color: var(--sun); }
+.hl.on-light { color: var(--ink); text-shadow: 0 0.07em 0 rgba(243, 234, 214, 0.55); }
