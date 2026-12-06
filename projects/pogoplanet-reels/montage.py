@@ -19,9 +19,6 @@ for k in range(3):
     for i,(a,b) in enumerate(segs):
         inp+=["-ss",str(a),"-t",str(round(b-a,2)),"-i",SRC]
         f.append(f"[{i}:v]fps=30,setpts=PTS-STARTPTS,format=yuv420p[s{i}]")
-    f.append("".join(f"[s{i}]" for i in range(len(segs)))+f"concat=n={len(segs)}:v=1:a=0,split[a][b]")
-    f.append("[a]scale=-2:1920,crop=1080:1920,boxblur=30:3,eq=brightness=-0.15[bg]")
-    f.append("[b]crop=1088:1088:(iw-1088)/2:0,scale=1080:1080[fg]")
-    f.append("[bg][fg]overlay=0:420[v]")
+    f.append("".join(f"[s{i}]" for i in range(len(segs)))+f"concat=n={len(segs)}:v=1:a=0,crop=612:1088:(iw-612)/2:0,scale=1080:1920:flags=lanczos[v]")
     subprocess.run(["ffmpeg","-v","error","-y",*inp,"-filter_complex",";".join(f),"-map","[v]","-c:v","libx264","-crf","18","-pix_fmt","yuv420p","-movflags","+faststart",f"renders/{name}.mp4"],check=True)
     print(name,sorted(picks))
